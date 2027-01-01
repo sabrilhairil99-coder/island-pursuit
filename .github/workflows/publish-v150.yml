@@ -1,0 +1,32 @@
+name: Publish release assets v1.5.0
+
+# Menyusun ulang APK v1.5.0 dari potongan file di branch `asset-upload`, memeriksa SHA-256,
+# lalu melampirkannya ke GitHub Release v1.5.0.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the files to publish
+        uses: actions/checkout@v4
+        with:
+          ref: asset-upload
+
+      - name: Reassemble the APK and verify its checksum
+        run: |
+          cat .release-parts/apk.part-* > /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk
+          echo "c8be54c20faa8982a6063043aab8c2c8505aef550a454392ea003c65f4356043  /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk" | sha256sum -c -
+          ls -la /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk
+
+      - name: Upload APK to the v1.5.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload v1.5.0 /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk --clobber
+          gh release view v1.5.0 --json assets --jq '.assets[] | [.name, .size, .url] | @tsv'
