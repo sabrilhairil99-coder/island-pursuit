@@ -1,0 +1,29 @@
+name: Publish release assets
+
+# Takes the prebuilt files from the `asset-upload` branch and attaches them to the
+# v1.2.0 GitHub Release, so the APK can be downloaded from an ordinary browser link:
+# https://github.com/sabrilhairil99-coder/island-pursuit/releases/download/v1.2.0/ISLAND_PURSUIT_POLICE_CHASE.apk
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the files to publish
+        uses: actions/checkout@v4
+        with:
+          ref: asset-upload
+
+      - name: Upload APK + source zip to the v1.2.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la ISLAND_PURSUIT_POLICE_CHASE.apk ISLAND_PURSUIT_POLICE_CHASE.zip
+          sha256sum ISLAND_PURSUIT_POLICE_CHASE.apk ISLAND_PURSUIT_POLICE_CHASE.zip
+          gh release upload v1.2.0 ISLAND_PURSUIT_POLICE_CHASE.apk ISLAND_PURSUIT_POLICE_CHASE.zip --clobber
+          gh release view v1.2.0 --json assets --jq '.assets[] | [.name, .size, .url] | @tsv'
