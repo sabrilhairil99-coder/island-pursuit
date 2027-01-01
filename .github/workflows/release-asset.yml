@@ -1,9 +1,7 @@
 name: Publish release assets
 
-# Reassembles the prebuilt APK from the chunked files on the `asset-upload` branch and
-# attaches it (plus the source zip) to the v1.2.0 GitHub Release, so it can be downloaded
-# from an ordinary browser link:
-# https://github.com/sabrilhairil99-coder/island-pursuit/releases/download/v1.2.0/ISLAND_PURSUIT_POLICE_CHASE.apk
+# Rebuilds the prebuilt APK from the chunked files on the `asset-upload` branch, checks the
+# SHA-256 and attaches it to the v1.5.1 GitHub Release (BRX: Kencana).
 on:
   workflow_dispatch:
 
@@ -22,13 +20,13 @@ jobs:
       - name: Reassemble the APK and verify its checksum
         run: |
           cat .release-parts/apk.part-* > /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk
-          echo "89ec322500fba6edca9c34c4b4adececec511fd6c5bf46fe0a2945d6577c5fa3  /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk" | sha256sum -c -
-          ls -la /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk ISLAND_PURSUIT_POLICE_CHASE.zip
+          echo "7264c60436b25d0196d6dc41f5c87417ae176cc8f3f8bbc9f917db8a05b3677d  /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk" | sha256sum -c -
+          ls -la /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk
 
-      - name: Upload APK + source zip to the v1.2.0 release
+      - name: Upload APK to the v1.5.1 release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release upload v1.2.0 /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk ISLAND_PURSUIT_POLICE_CHASE.zip --clobber
-          gh release view v1.2.0 --json assets --jq '.assets[] | [.name, .size, .url] | @tsv'
+          gh release upload v1.5.1 /tmp/ISLAND_PURSUIT_POLICE_CHASE.apk --clobber
+          gh release view v1.5.1 --json assets --jq '.assets[] | [.name, .size, .url] | @tsv'
